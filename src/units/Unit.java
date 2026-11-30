@@ -1,21 +1,33 @@
 package units;
 
 import attributes.Health;
+
 import attributes.Armor;
 import attributes.Attack;
+import unitInfo.UnitTypeInfo;
+import unitInfo.UnitType;
+import observer.IObservable;
+import observer.IObserver;
+import observer.UnitEvent;
+import java.util.ArrayList;
+import java.util.List;
 
-public abstract class Unit {
+public abstract class Unit implements IObservable{
+    private static int count = 1;
     protected Health health;
     protected Armor armor;
     protected Attack attack;
-
+    protected final int id;
+    public abstract UnitType getUnitType();
     protected int x;
     protected int y;
+    private final List<IObserver> observers = new ArrayList<>();
 
     public Unit (Health health, Armor armor, Attack attack, int x, int y) {
         this.health = health;
         this.armor = armor;
         this.attack = attack;
+        this.id = count++;
         this.x = x;
         this.y = y;
     }
@@ -32,13 +44,19 @@ public abstract class Unit {
         return attack;
     }
 
+    public int getId() {
+        return id;
+    }
+
+    public UnitTypeInfo getTypeInfo() {
+        return UnitTypeInfo.getInfo(getUnitType());
+    }
+
     public int getX() {
         return x;
     }
 
-    public int getY() {
-        return y;
-    }
+    public int getY() { return y; }
 
     public void move(int x, int y) {
         this.x = x;
@@ -48,6 +66,59 @@ public abstract class Unit {
     public abstract String getType();
 
     public abstract Unit clone();
+
+    public abstract void attack();
+
+    public void takeDamage(int damage) {
+        if (damage < 0) {
+            throw new IllegalArgumentException("Damage cannot be negative");
+        }
+
+        if (health.isZero()) {
+            return;
+        }
+
+        int actualDamage = armor.reduceDamage(damage);
+        health.decrease(actualDamage);
+
+        notifyDamaged(actualDamage);
+
+        if (health.isZero()) {
+            notifyDestroyed();
+        }
+    }
+
+    @Override
+    public void subscribe(IObserver observer) {
+        if (observer != null && !observers.contains(observer)) {
+            observers.add(observer);
+        }
+    }
+
+    @Override
+    public void unsubscribe(IObserver observer) {
+        observers.remove(observer);
+    }
+
+    @Override
+    public void notify(UnitEvent event) {
+        for (IObserver observer : new ArrayList<>(observers)) {
+            observer.onUnitEvent(event);
+        }
+    }
+
+    public void notifyCreated() {
+        notify(new UnitEvent("Created", id, 0));
+    }
+
+    protected void notifyDamaged(int damage) {
+        notify(new UnitEvent("Damaged", id, damage));
+    }
+
+    protected void notifyDestroyed() {
+        notify(new UnitEvent("Destroyed", id, 0));
+    }
+
+    
+
 }
-
-

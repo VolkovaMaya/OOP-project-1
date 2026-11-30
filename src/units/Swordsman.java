@@ -7,6 +7,7 @@ infantry - пехота
 import attributes.Health;
 import attributes.Armor;
 import attributes.Attack;
+import unitInfo.UnitType;
 
 public class Swordsman extends Infantry {
     public Swordsman (Health health, Armor armor, Attack attack, int x, int y) {
@@ -27,5 +28,9 @@ public class Swordsman extends Infantry {
                 x,
                 y
         );
+    }
+    @Override
+    public UnitType getUnitType() {
+        return UnitType.INFANTRY;
     }
 }

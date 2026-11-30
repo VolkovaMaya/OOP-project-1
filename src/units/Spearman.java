@@ -5,6 +5,7 @@ spearman - копейщик
 import attributes.Health;
 import attributes.Armor;
 import attributes.Attack;
+import unitInfo.UnitType;
 
 public class Spearman extends Infantry {
     public Spearman(Health health, Armor armor, Attack attack, int x, int y) {
@@ -25,5 +26,10 @@ public class Spearman extends Infantry {
                 x,
                 y
         );
+    }
+
+    @Override
+    public UnitType getUnitType() {
+        return UnitType.INFANTRY;
     }
 }

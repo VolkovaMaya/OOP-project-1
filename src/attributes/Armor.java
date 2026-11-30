@@ -22,7 +22,18 @@ public class Armor {
         return Math.max (0, damage - value);
     }
 
+    public Armor(Armor other) {
+        this.value = other.value;
+    }
+
     public int getValue() {
         return value;
+    }
+
+    public void increase(int amount) {
+        if (amount < 0) {
+            throw new IllegalArgumentException("Не может быть отрицательным");
+        }
+        value += amount;
     }
 }

@@ -3,6 +3,7 @@ package units;
 import attributes.Health;
 import attributes.Armor;
 import attributes.Attack;
+import unitInfo.UnitType;
 
 public class HorseArcher extends Cavalry {
     public HorseArcher(Health health, Armor armor, Attack attack, int x, int y) {
@@ -23,5 +24,9 @@ public class HorseArcher extends Cavalry {
                 x,
                 y
         );
+    }
+    @Override
+    public UnitType getUnitType() {
+        return UnitType.CAVALRY;
     }
 }

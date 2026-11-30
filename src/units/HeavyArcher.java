@@ -5,6 +5,7 @@ HeavyArcher - тяжелый лучник
 import attributes.Health;
 import attributes.Armor;
 import attributes.Attack;
+import unitInfo.UnitType;
 
 public class HeavyArcher extends Archer {
     public HeavyArcher(Health health, Armor armor, Attack attack, int x, int y) {
@@ -25,5 +26,9 @@ public class HeavyArcher extends Archer {
                 x,
                 y
         );
+    }
+    @Override
+    public UnitType getUnitType() {
+        return UnitType.ARCHER;
     }
 }

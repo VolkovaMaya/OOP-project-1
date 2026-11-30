@@ -3,6 +3,7 @@ package units;
 import attributes.Health;
 import attributes.Armor;
 import attributes.Attack;
+import unitInfo.UnitType;
 
 public class Cataphract extends Cavalry {
     public Cataphract(Health health, Armor armor, Attack attack, int x, int y) {
@@ -23,5 +24,9 @@ public class Cataphract extends Cavalry {
                 x,
                 y
         );
+    }
+    @Override
+    public UnitType getUnitType() {
+        return UnitType.CAVALRY;
     }
 }
