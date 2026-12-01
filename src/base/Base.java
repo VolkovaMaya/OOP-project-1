@@ -32,13 +32,13 @@ public class Base implements IObserver {
 
     public Unit createUnit (String type, int x, int y) {
         if (units.size() >= maxUnits) {
-            throw new IllegalStateException("Unit limit reached");
+            throw new IllegalStateException("Достигнут лимит юнитов");
         }
 
         UnitFactory factory = factories.get(type);
 
         if (factory == null) {
-            throw new IllegalArgumentException("Unknown unit type: " + type);
+            throw new IllegalArgumentException("Неизвестный тип юнита: " + type);
         }
 
         Unit unit = factory.createUnit(x, y);
@@ -83,7 +83,7 @@ public class Base implements IObserver {
 
     public void addResources(int amount) {
         if (amount < 0) {
-            throw new IllegalArgumentException("Amount cannot be negative");
+            throw new IllegalArgumentException("Число не может быть отрицательным");
         }
 
         resource += amount;

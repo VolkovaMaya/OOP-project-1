@@ -22,7 +22,7 @@ public class Attack {
 
     public void increase(int amount) {
         if (amount < 0) {
-            throw new IllegalArgumentException("Не может быть отрицательным");
+            throw new IllegalArgumentException("Число не может быть отрицательным");
         }
         value += amount;
     }

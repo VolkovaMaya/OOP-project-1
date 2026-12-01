@@ -10,14 +10,14 @@ public class Armor {
 
     public Armor (int value) {
         if (value < 0) {
-            throw new IllegalArgumentException("Armor cannot be negative");
+            throw new IllegalArgumentException("Броня не может быть отрицательной");
         }
         this.value = value;
     }
 
     public int reduceDamage (int damage) {
         if (damage < 0) {
-            throw new IllegalArgumentException("Damage cannot be negative");
+            throw new IllegalArgumentException("Урон не может быть отрицательным");
         }
         return Math.max (0, damage - value);
     }
@@ -32,7 +32,7 @@ public class Armor {
 
     public void increase(int amount) {
         if (amount < 0) {
-            throw new IllegalArgumentException("Не может быть отрицательным");
+            throw new IllegalArgumentException("Число не может быть отрицательным");
         }
         value += amount;
     }

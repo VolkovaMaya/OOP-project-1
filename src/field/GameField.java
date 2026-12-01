@@ -22,7 +22,7 @@ public class GameField implements Iterable<Unit> {
 
     public GameField (int width, int height, int maxUnits) {
         if (width <= 0 || height <= 0 || maxUnits < 0) {
-            throw new IllegalArgumentException("Invalid field parameters");
+            throw new IllegalArgumentException("Некорректные параметры поля");
         }
         this.width = width;
         this.height = height;
@@ -62,21 +62,29 @@ public class GameField implements Iterable<Unit> {
 
     public void addUnit(int x, int y, Unit unit) {
         if (unit == null) {
-            throw new IllegalArgumentException("Unit cannot be null");
+            throw new IllegalArgumentException("Юнит не может быть равен нулю");
+        }
+        if (containsUnit(unit)) {
+            throw new IllegalStateException("Юнит уже на поле");                        //??
         }
         if (!isInside(x, y)) {
-            throw new IllegalArgumentException("Unit is outside the field");
+            throw new IllegalArgumentException("Юнит находится за пределами поля");
         }
         if (units.size() >= maxUnits) {
-            throw new IllegalStateException("Field is full");
+            throw new IllegalStateException("Поле заполнено");
         }
+
+        if (isOccupied(x, y, null)) {
+            throw new IllegalStateException("Клетка уже занята");
+        }
+
         unit.move(x, y);
         units.add(unit);
     }
 
     public void addUnit (UnitFactory factory, int x, int y) {
         if (factory == null) {
-            throw new IllegalArgumentException("Factory cannot be null");
+            throw new IllegalArgumentException("Фабрика не может быть равна нулю");
         }
 
         Unit unit = factory.createUnit(x, y);
@@ -85,17 +93,25 @@ public class GameField implements Iterable<Unit> {
 
     public void addUnit(int index, Unit unit) {
         if (unit == null) {
-            throw new IllegalArgumentException("Unit cannot be null");
+            throw new IllegalArgumentException("Юнит не может быть равен нулю");
+        }
+        if (containsUnit(unit)) {
+            throw new IllegalStateException("Юнит уже на поле");
         }
         if (index < 0 || index > units.size()) {
-            throw new IndexOutOfBoundsException("Invalid index");
+            throw new IndexOutOfBoundsException("Некорректный индекс");
         }
         if (units.size() >= maxUnits) {
-            throw new IllegalStateException("Field is full");
+            throw new IllegalStateException("Поле заполнено");
         }
         if (!isInside(unit.getX(), unit.getY())) {
-            throw new IllegalArgumentException("Unit is outside the field");
+            throw new IllegalArgumentException("Юнит находится за пределами поля");
         }
+
+        if (isOccupied(unit.getX(), unit.getY(), null)) {
+            throw new IllegalStateException("Клетка уже занята");
+        }
+
         units.add(index, unit);
     }
 
@@ -121,7 +137,7 @@ public class GameField implements Iterable<Unit> {
 
     public GameField (GameField other) {
         if (other == null) {
-            throw new IllegalArgumentException("Source field cannot be null");
+            throw new IllegalArgumentException("Исходное поле не может быть пустым");
         }
         this.width = other.width;
         this.height = other.height;
@@ -129,8 +145,25 @@ public class GameField implements Iterable<Unit> {
         this.units = new ArrayList<>();
 
         for (Unit unit : other.units) {
-            this.units.add(unit.clone());
+            Unit copy = unit.clone();
+            addUnit(copy.getX(), copy.getY(), copy);
         }
+    }
+
+    public boolean containsUnit(Unit unit) {
+        return units.contains(unit);
+    }  //на поле ли юнит
+
+    public boolean isOccupied(int x, int y, Unit movingUnit) {
+        for (Unit unit : units) {
+            if (unit != movingUnit &&
+                    unit.getX() == x &&
+                    unit.getY() == y) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public void clear() {

@@ -18,7 +18,8 @@ public class Trap extends NeutralObject {
         this.triggered = false;
     }
 
-    public void trigger(Unit unit) {
+    @Override
+    public void interact(Unit unit) {
         if (unit == null) {
             throw new IllegalArgumentException("Юнит не может быть равен нулю");
         }

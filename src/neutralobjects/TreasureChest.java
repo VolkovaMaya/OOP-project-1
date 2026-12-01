@@ -1,7 +1,6 @@
 package neutralobjects;
-
+//treasure chest - сундук с сокровищами
 import base.Base;
-import strategies.IInteractionStrategy;
 import units.Unit;
 
 public class TreasureChest extends NeutralObject {
@@ -23,8 +22,11 @@ public class TreasureChest extends NeutralObject {
         this.base = base;
         this.resources = resources;
     }
-
-    public void collect() {
+    @Override
+    public void interact(Unit unit) {
+        if (unit == null) {
+            throw new IllegalArgumentException("Юнит не может быть равен нулю");
+        }
         base.addResources(resources);
         System.out.println("Сундук собран. Получено ресурсов: " + resources);
     }

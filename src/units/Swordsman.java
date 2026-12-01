@@ -1,6 +1,6 @@
 package units;
 /*
-swordsman - лучник
+swordsman - мечник
 infantry - пехота
  */
 

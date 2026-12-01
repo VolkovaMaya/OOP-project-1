@@ -67,11 +67,9 @@ public abstract class Unit implements IObservable{
 
     public abstract Unit clone();
 
-    public abstract void attack();
-
     public void takeDamage(int damage) {
         if (damage < 0) {
-            throw new IllegalArgumentException("Damage cannot be negative");
+            throw new IllegalArgumentException("Урон не может быть отрицательным");
         }
 
         if (health.isZero()) {
@@ -108,17 +106,23 @@ public abstract class Unit implements IObservable{
     }
 
     public void notifyCreated() {
-        notify(new UnitEvent("Created", id, 0));
+        notify(new UnitEvent("Создан", id, 0));
     }
 
     protected void notifyDamaged(int damage) {
-        notify(new UnitEvent("Damaged", id, damage));
+        notify(new UnitEvent("Получен урон", id, damage));
     }
 
     protected void notifyDestroyed() {
-        notify(new UnitEvent("Destroyed", id, 0));
+        notify(new UnitEvent("Убит", id, 0));
     }
 
-    
+    public void attack(Unit target) {
+        if (target == null) {
+            throw new IllegalArgumentException("Цель атаки не может быть пустой");
+        }
+
+        target.takeDamage(attack.getValue());
+    }
 
 }

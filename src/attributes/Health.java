@@ -18,14 +18,14 @@ public class Health {
     }
     public void decrease (int amount) {
         if (amount < 0) {
-            throw new IllegalArgumentException("Количество не может быть отрицательным");
+            throw new IllegalArgumentException("Число не может быть отрицательным");
         }
         value = Math.max(0, value - amount);
     }
 
     public void increase (int amount) {
         if (amount < 0) {
-            throw new IllegalArgumentException("Количество не может быть отрицательным");
+            throw new IllegalArgumentException("Число не может быть отрицательным");
         }
         value = Math.min(maxValue, value + amount);
     }

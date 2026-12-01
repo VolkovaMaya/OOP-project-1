@@ -6,7 +6,7 @@ public class MageStrategy implements IInteractionStrategy {
 
     @Override
     public void apply(Unit unit) {
-        unit.getAttack().increase(5);
-        System.out.println("Маг получил +5 к атаке");
+        unit.getAttack().increase(10);
+        System.out.println("Маг получил +10 к атаке");
     }
 }

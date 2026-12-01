@@ -4,21 +4,27 @@ import java.util.ArrayList;
 import java.util.List;
 import neutralobjects.NeutralObject;
 import units.Unit;
+import field.GameField;
 
 public class TerrainMap {
     private int width;
     private int height;
+    private GameField field;
 
     private List<List<Terrain>> map;
     private List<List<NeutralObject>> neutralObjects;
 
-    public TerrainMap(int width, int height) {
+    public TerrainMap(int width, int height, GameField field) {
         if (width <= 0 || height <= 0) {
             throw new IllegalArgumentException("Неверный размер");
+        }
+        if (field == null) {
+            throw new IllegalArgumentException("Поле не может быть пустым");
         }
 
         this.width = width;
         this.height = height;
+        this.field = field;
         map = new ArrayList<>();
         neutralObjects = new ArrayList<>();
 
@@ -42,15 +48,15 @@ public class TerrainMap {
     }
 
     public Terrain getTerrain(int x, int y) {
-        if (!isInside(y, x)) {
+        if (!isInside(x, y)) {
             throw new IndexOutOfBoundsException("Неверные координаты");
         }
 
-        return new TerrainProxy(map.get(x).get(y));
+        return new TerrainProxy(map.get(y).get(x));
     }
 
     public void setTerrain(int x, int y, Terrain terrain) {
-        if (!isInside(y, x)) {
+        if (!isInside(x, y)) {
             throw new IndexOutOfBoundsException("Неверные координаты");
         }
 
@@ -58,7 +64,7 @@ public class TerrainMap {
             throw new IllegalArgumentException("Ландшафт не может быть равен нулю");
         }
 
-        map.get(x).set(y, terrain);
+        map.get(y).set(x, terrain);
     }
 
     public int getWidth() {
@@ -87,8 +93,8 @@ public class TerrainMap {
     }
 
     public boolean moveUnit(Unit unit, int x, int y) {
-        if (unit == null) {
-            throw new IllegalArgumentException("Юнит не может быть равен нулю");
+        if (unit == null || field == null) {
+            throw new IllegalArgumentException("Юнит и поле не могут быть равны нулю");
         }
 
         if (!isInside(x, y)) {
@@ -96,10 +102,18 @@ public class TerrainMap {
             return false;
         }
 
-        Terrain destination = getTerrain(y, x);
+        if (!field.containsUnit(unit))
+            return false;
+
+        Terrain destination = getTerrain(x, y);
 
         if (!destination.isPassable(unit.getUnitType())) {
             System.out.println("Перемещение невозможно");
+            return false;
+        }
+
+        if (field.isOccupied(x, y, unit)) {
+            System.out.println("Клетка занята");
             return false;
         }
 

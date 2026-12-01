@@ -13,14 +13,15 @@ public class EnergySource extends NeutralObject {
         super(null);
 
         if (healing < 0) {
-            throw new IllegalArgumentException("Исцеление не может быть негативным");
+            throw new IllegalArgumentException("Исцеление не может быть отрицательным");
         }
 
         this.healing = healing;
         this.used = false;
     }
 
-    public void heal(Unit unit) {
+    @Override
+    public void interact(Unit unit) {
         if (unit == null) {
             throw new IllegalArgumentException("Юнит не может быть равен нулю");
         }

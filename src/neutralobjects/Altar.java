@@ -29,6 +29,9 @@ public class Altar extends NeutralObject {
 
     @Override
     public void interact(Unit unit) {
+        if (unit == null) {
+            throw new IllegalArgumentException("Юнит не может быть равен нулю");
+        }
         switch (unit.getUnitType()) {
             case INFANTRY:
                 strategy = infantryStrategy;
@@ -47,15 +50,10 @@ public class Altar extends NeutralObject {
                 break;
 
             default:
-                throw new IllegalArgumentException( "Неподдерживаемый тип юнита для алтаря");
+                throw new IllegalArgumentException("Неподдерживаемый тип юнита для алтаря");
         }
 
         super.interact(unit);
     }
-    public void empower(Unit unit) {
-        if (unit == null) {
-            throw new IllegalArgumentException("Unit cannot be null");
-        }
-        interact(unit);
-    }
+
 }

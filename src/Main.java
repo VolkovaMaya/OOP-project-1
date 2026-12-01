@@ -5,9 +5,6 @@
 снижая связность кода, гарантируя легкость добавления новых юнитов и реализуя принцип открытости/закрытости
 (иначе пришлось бы вписывать условие if-else или switch-case)
  */
-//14:00-14:20
-//15:13-15:40
-//16:15-
 
 import attributes.*;
 import factories.*;
@@ -77,7 +74,7 @@ public class Main {
 
         System.out.println("\nСценарий 5: создание, перемещение и удаление юнита");
 
-        TerrainMap terrainMap = new TerrainMap(3, 3);
+        TerrainMap terrainMap = new TerrainMap(3, 3, field);
         terrainMap.setTerrain(0, 0, new Plains());
         terrainMap.setTerrain(0, 1, new Forest());
         terrainMap.setTerrain(0, 2, new Swamp());
@@ -102,8 +99,9 @@ public class Main {
 
 
         System.out.println("\nСценарий 6: получение ресурсов");
+        Unit unit2 = lightArcher.createUnit(2, 5);
         System.out.println("Ресурсы до сбора: " + base.getResource());
-        chest.collect();
+        chest.interact(unit2);
         System.out.println("Ресурсы после сбора: " + base.getResource());
 
 
@@ -111,7 +109,7 @@ public class Main {
         Unit swordsman = swordsmanFactory.createUnit(1, 1);
         Trap trap = new Trap(20);
         System.out.println("Здоровье до ловушки: " + swordsman.getHealth().getValue());
-        trap.trigger(swordsman);
+        trap.interact(swordsman);
         System.out.println("Здоровье после ловушки: " + swordsman.getHealth().getValue());
 
         System.out.println("\nСценарий 8: восстановление здоровья");
@@ -124,7 +122,7 @@ public class Main {
         archer.getHealth().decrease(30);
         System.out.println("Здоровье до лечения: " + archer.getHealth().getValue());
         EnergySource energySource = new EnergySource(50);
-        energySource.heal(archer);
+        energySource.interact(archer);
         System.out.println("Здоровье после лечения: " + archer.getHealth().getValue());
 
 
@@ -137,7 +135,7 @@ public class Main {
                 new CavalryStrategy(),
                 new MageStrategy()
         );
-        altar.empower(testUnit);
+        altar.interact(testUnit);
         System.out.println("Броня после алтаря: " + testUnit.getArmor().getValue());
     }
 
