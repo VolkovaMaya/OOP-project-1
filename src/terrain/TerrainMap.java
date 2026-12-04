@@ -1,5 +1,5 @@
 package terrain;
-//row - ряд
+// row - ряд
 import java.util.ArrayList;
 import java.util.List;
 import neutralobjects.NeutralObject;
@@ -33,7 +33,7 @@ public class TerrainMap {
             List<NeutralObject> objectRow = new ArrayList<>();
 
             for (int x = 0; x < width; x++) {
-                row.add(null);
+                row.add(new Plains());
                 objectRow.add(null);
             }
 
@@ -121,5 +121,16 @@ public class TerrainMap {
 
         System.out.println("Юнит перемещен на позицию: (" + x + ", " + y + ")");
         return true;
+    }
+
+    public NeutralObject getNeutralObjectById(int id) {
+        for (List<NeutralObject> row : neutralObjects) {
+            for (NeutralObject object : row) {
+                if (object != null && object.getId() == id) {
+                    return object;
+                }
+            }
+        }
+        return null;
     }
 }

@@ -1,6 +1,6 @@
 package attributes;
-// target - цель?
-//damage - урон
+// target - цель
+// damage - урон
 
 public class Attack {
     private int value;

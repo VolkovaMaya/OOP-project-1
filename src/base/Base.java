@@ -7,7 +7,8 @@ import java.util.HashMap;
 import java.util.Map;
 import observer.IObserver;
 import observer.UnitEvent;
-
+// defense - защита
+// spend - тратить
 public class Base implements IObserver {
     private int health;
     private int maxUnits;
@@ -15,6 +16,7 @@ public class Base implements IObserver {
     private int resource;
     private ArrayList<Unit> units;
     private Map<String, UnitFactory> factories;
+    private ArrayList<Building> buildings = new ArrayList<>();
 
     public Base (int health, int maxUnits, int defenseLevel, int resource) {
         this.health = health;
@@ -87,6 +89,31 @@ public class Base implements IObserver {
         }
 
         resource += amount;
+    }
+
+    public void addBuilding(Building building) {
+        if (building == null) {
+            throw new IllegalArgumentException("Здание не может быть равным нулю");
+        }
+
+        buildings.add(building);
+    }
+
+    public ArrayList<Building> getBuildings() {
+        return new ArrayList<>(buildings);
+    }
+
+    public boolean spendResources(int amount) {
+        if (amount < 0) {
+            throw new IllegalArgumentException("Количество ресурсов не может быть отрицательным");
+        }
+
+        if (resource < amount) {
+            return false;
+        }
+
+        resource -= amount;
+        return true;
     }
 }
 
