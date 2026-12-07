@@ -30,7 +30,7 @@ public class TerrainProxy implements Terrain {
     public double getSpeedModifier(UnitType type) {
         double modifier = realTerrain.getSpeedModifier(type);
 
-        System.out.println("Модификатор скорости: " + modifier);
+        //System.out.println("Модификатор скорости: " + modifier);
 
         return modifier;
     }

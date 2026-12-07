@@ -78,7 +78,7 @@ public class Base implements IObserver {
                         ", ID юнита: " + event.getUnitId() +
                         ", урон: " + event.getDamage()
         );
-        if (event.getType().equals("Destroyed")) {
+        if (event.getType().equals("Убит")) {
             removeUnit(event.getUnitId());
         }
     }

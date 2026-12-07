@@ -24,6 +24,7 @@ public class GameFacade implements IGameFacade {
         Handler produce = new ProduceHandler(this);
         Handler distribute = new DistributeResourcesHandler(this);
         Handler stats = new StatsHandler(this);
+        Handler nextTurn = new NextTurnHandler(this);
 
         create.setNext(move);
         move.setNext(attack);
@@ -34,6 +35,7 @@ public class GameFacade implements IGameFacade {
         research.setNext(produce);
         produce.setNext(distribute);
         distribute.setNext(stats);
+        stats.setNext(nextTurn);
 
         firstHandler = create;
     }
@@ -44,6 +46,11 @@ public class GameFacade implements IGameFacade {
             return;
         }
         firstHandler.handle(input);
+    }
+
+    @Override
+    public void nextTurn() {
+        mediator.nextTurn();
     }
 
     @Override

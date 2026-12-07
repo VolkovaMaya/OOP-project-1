@@ -9,6 +9,9 @@ package facade;
 import units.Unit;
 
 public interface IGameFacade {
+
+    void nextTurn();
+
     Unit createUnit(String type, int x, int y);
 
     boolean attack(int attacker, int target);

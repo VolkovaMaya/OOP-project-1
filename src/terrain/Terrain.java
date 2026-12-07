@@ -1,5 +1,5 @@
 package terrain;
-
+//defence - защита
 import unitInfo.UnitType;
 
 public interface Terrain {

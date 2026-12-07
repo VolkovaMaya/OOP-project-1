@@ -27,7 +27,5 @@ public class UnitEvent {
         return damage;
     }
 
-    public long getTimestamp() {
-        return timestamp;
-    }
+    //public long getTimestamp() { return timestamp;}
 }

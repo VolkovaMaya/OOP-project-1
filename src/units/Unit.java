@@ -1,5 +1,6 @@
 package units;
-
+// reset - сброс
+// spend - тратить
 import attributes.Health;
 
 import attributes.Armor;
@@ -22,6 +23,8 @@ public abstract class Unit implements IObservable{
     protected int x;
     protected int y;
     private final List<IObserver> observers = new ArrayList<>();
+    protected double maxMovePoints = 2.0;
+    protected double currentMovePoints = maxMovePoints;
 
     public Unit (Health health, Armor armor, Attack attack, int x, int y) {
         this.health = health;
@@ -125,4 +128,16 @@ public abstract class Unit implements IObservable{
         target.takeDamage(attack.getValue());
     }
 
-}
+    public double getMaxMovePoints() { return maxMovePoints; }
+
+    public double getCurrentMovePoints() { return currentMovePoints; }
+
+    public void resetMovePoints() { this.currentMovePoints = getMaxMovePoints(); }
+
+    public boolean spendMovePoints(double cost) {
+        if (cost < 0 || currentMovePoints < cost)
+            return false;
+
+        currentMovePoints -= cost;
+        return true;
+    }

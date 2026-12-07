@@ -1,5 +1,5 @@
 package mediator;
-
+// turn - ход
 import base.Base;
 import field.GameField;
 import terrain.TerrainMap;
@@ -11,12 +11,16 @@ import base.Building;
 public class GameMediator {
     private static final int UNIT_PRODUCTION_COST = 30;
     private static final int BUILDING_COST = 50;
+    private static final int HEAL_AMOUNT = 10;
+    private static final int HEAL_SELF_COST = 5;
 
     private Base base;
     private GameField field;
     private TerrainMap terrainMap;
 
     private boolean attackUpgradeResearched = false;
+    private int turnNumber = 1;
+    private AttackCalculator attackCalculator = new AttackCalculator();
 
     public GameMediator(Base base, GameField field, TerrainMap terrainMap) {
         if (base == null || field == null || terrainMap == null) {
@@ -26,6 +30,18 @@ public class GameMediator {
         this.base = base;
         this.field = field;
         this.terrainMap = terrainMap;
+    }
+
+    public int getTurnNumber() {
+        return turnNumber;
+    }
+
+    public void nextTurn() {
+        turnNumber++;
+        for (Unit unit : field) {
+            unit.resetMovePoints();
+        }
+        System.out.println("Начался ход #" + turnNumber + ". Очки перемещения восстановлены.");
     }
 
     public Unit createUnit(String type, int x, int y) {
@@ -42,38 +58,45 @@ public class GameMediator {
     }
 
     public boolean moveUnit(int unitId, int x, int y) {
+        Unit unit = findUnitById(unitId);
+        if (unit == null) {
+            return false;
+        }
+        return terrainMap.moveUnit(unit, x, y);
+    }
+
+    private Unit findUnitById(int unitId) {
         for (Unit unit : field) {
             if (unit.getId() == unitId) {
-                return terrainMap.moveUnit(unit, x, y);
+                return unit;
             }
         }
-
-        return false;
+        return null;
     }
 
     public boolean attack(int attackerId, int targetId) {
-        Unit attacker = null;
-        Unit target = null;
+        Unit attacker = findUnitById(attackerId);
+        Unit target = findUnitById(targetId);
 
-        for (Unit unit : field) {
-            if (unit.getId() == attackerId) {
-                attacker = unit;
-            }
-            if (unit.getId() == targetId) {
-                target = unit;
-            }
-        }
-
-        if (attacker == null || target == null) {
+        if (attacker == null || target == null || attacker == target) {
             return false;
         }
 
-        if (attacker == target) {
-            return false;
+        AttackCalculator.AttackCalculatorResult result = attackCalculator.applyDamage(attacker, target, terrainMap);
+
+        if (result.isCritical()) {
+            System.out.println("КРИТИЧЕСКИЙ УДАР");
         }
 
-        int damage = attacker.getAttack().getValue();
-        target.takeDamage(damage);
+        System.out.println("Юнит " + attacker.getType() + " (ID=" + attacker.getId() +
+                ") нанёс " + result.getFinalDamage() + " урона юниту " +
+                target.getType() + " (ID=" + target.getId() + "). Осталось HP: " +
+                target.getHealth().getValue());
+
+        if (result.isTargetDestroyed()) {
+            field.removeUnit(target.getX(), target.getY());
+            System.out.println("Юнит " + target.getType() + " (ID=" + target.getId() + ") уничтожен :(");
+        }
 
         return true;
     }
@@ -103,27 +126,28 @@ public class GameMediator {
     }
 
     public boolean heal(int healerId, int targetId) {
-        Unit healer = null;
-        Unit target = null;
+        Unit healer = findUnitById(healerId);
+        Unit target = findUnitById(targetId);
 
-        for (Unit unit : field) {
-            if (unit.getId() == healerId) {
-                healer = unit;
-            }
-            if (unit.getId() == targetId) {
-                target = unit;
-            }
-        }
-
-        if (healer == null || target == null) {
+        if (healer == null || target == null || healer == target) {
             return false;
         }
 
-        if (healer == target || target.getHealth().isZero()) {
+        if (healer.getHealth().isZero() || target.getHealth().isZero()) {
             return false;
         }
 
-        target.getHealth().increase(10);
+        int selfCost = HEAL_SELF_COST;
+
+        if (selfCost > 0 && healer.getHealth().getValue() <= selfCost) {
+            return false;
+        }
+
+        if (selfCost > 0) {
+            healer.takeDamage(selfCost);
+        }
+
+        target.getHealth().increase(HEAL_AMOUNT);
 
         return true;
     }
@@ -302,4 +326,5 @@ public class GameMediator {
                 return "Неизвестный тип";
         }
     }
+
 }

@@ -49,6 +49,9 @@ move unit <ID> to <x>,<y>
 Атака
 attack unit <ID> target <ID>
 
+Следующий ход
+next turn или turn
+
 Сбор ресурсов
 collect unit <ID> from <ID>
 

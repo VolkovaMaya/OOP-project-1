@@ -1,5 +1,6 @@
 package terrain;
 // row - ряд
+// total - общий, весь
 import java.util.ArrayList;
 import java.util.List;
 import neutralobjects.NeutralObject;
@@ -105,21 +106,63 @@ public class TerrainMap {
         if (!field.containsUnit(unit))
             return false;
 
-        Terrain destination = getTerrain(x, y);
-
-        if (!destination.isPassable(unit.getUnitType())) {
-            System.out.println("Перемещение невозможно");
+        if (unit.getX() == x && unit.getY() == y) {
             return false;
         }
 
-        if (field.isOccupied(x, y, unit)) {
-            System.out.println("Клетка занята");
+        double totalCost = 0.0;
+        int stepX = unit.getX();
+        int stepY = unit.getY();
+
+        while (stepX != x) {
+            stepX += Integer.compare(x, stepX);  //Integer.compare return 1 если x > stepX, 0 если равны и -1 аналогично
+            Terrain stepTerrain = getTerrain(stepX, stepY);
+
+            if (!stepTerrain.isPassable(unit.getUnitType())) {
+                System.out.println("Перемещение невозможно на клетке (" + stepX + ", " + stepY + ")");
+                return false;
+            }
+            if (field.isOccupied(stepX, stepY, unit)) {
+                System.out.println("Клетка (" + stepX + ", " + stepY + ") занята");
+                return false;
+            }
+            double speed = stepTerrain.getSpeedModifier(unit.getUnitType());
+            if (speed <= 0) {
+                System.out.println("Некорректный модификатор скорости");
+                return false;
+            }
+            totalCost += 1.0 / speed;
+        }
+
+        while (stepY != y) {
+            stepY += Integer.compare(y, stepY);
+            Terrain stepTerrain = getTerrain(stepX, stepY);
+
+            if (!stepTerrain.isPassable(unit.getUnitType())) {
+                System.out.println("Перемещение невозможно на клетке (" + stepX + ", " + stepY + ")");
+                return false;
+            }
+            if (field.isOccupied(stepX, stepY, unit)) {
+                System.out.println("Клетка (" + stepX + ", " + stepY + ") занята");
+                return false;
+            }
+
+            double speed = stepTerrain.getSpeedModifier(unit.getUnitType());
+            if (speed <= 0) {
+                System.out.println("Некорректный модификатор скорости");
+                return false;
+            }
+            totalCost += 1.0 / speed;
+        }
+
+        if (!unit.spendMovePoints(totalCost)) {
+            System.out.println("Недостаточно очков перемещения. Нужно: " + totalCost + ", доступно: " + unit.getCurrentMovePoints());
             return false;
         }
 
         unit.move(x, y);
-
-        System.out.println("Юнит перемещен на позицию: (" + x + ", " + y + ")");
+        System.out.println("Юнит перемещен на позицию: (" + x + ", " + y +
+                "). Осталось очков хода: " + unit.getCurrentMovePoints());
         return true;
     }
 
