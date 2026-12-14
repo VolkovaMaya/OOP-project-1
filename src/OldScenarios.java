@@ -7,6 +7,9 @@ import terrain.*;
 import neutralobjects.*;
 import strategies.*;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class OldScenarios {
     public static void run() {
         GameField field = new GameField(10, 10, 20);
@@ -66,7 +69,7 @@ public class OldScenarios {
 
         System.out.println("\nСценарий 5: создание, перемещение и удаление юнита");
 
-        TerrainMap terrainMap = new TerrainMap(3, 3, field);
+        TerrainMap terrainMap = new TerrainMap(10, 10, field);
         terrainMap.setTerrain(0, 0, new Plains());
         terrainMap.setTerrain(0, 1, new Forest());
         terrainMap.setTerrain(0, 2, new Swamp());
@@ -129,6 +132,49 @@ public class OldScenarios {
         );
         altar.interact(testUnit);
         System.out.println("Броня после алтаря: " + testUnit.getArmor().getValue());
+
+        System.out.println("Сценарии к лабе 3:");
+        List<Unit> originalUnits = new ArrayList<>();
+        Unit originalCataphract = new Cataphract(
+                new Health(100),
+                new Armor(15),
+                new Attack(25),
+                1,
+                2
+        );
+
+        originalUnits.add(originalCataphract);
+
+        List<Unit> copiedUnits = new ArrayList<>();
+        for (Unit prototypeUnit : originalUnits) {
+            copiedUnits.add(prototypeUnit.clone());
+        }
+
+        Unit copiedCataphract = copiedUnits.get(0);
+        copiedCataphract.move(7, 9);
+        copiedCataphract.takeDamage(30);
+
+        System.out.println("Здоровье исходного юнита: " + originalUnits.get(0).getHealth().getValue());
+        System.out.println("Здоровье измененного юнита: " + copiedUnits.get(0).getHealth().getValue());
+        System.out.println("Координаты исходного юнита: (" + originalUnits.get(0).getX() + ", " + originalUnits.get(0).getY() + ")");
+        System.out.println("Координаты измененного юнита: (" + copiedUnits.get(0).getX() + ", " + copiedUnits.get(0).getY() + ")");
+        System.out.println("Юниты являются разными: " + (originalUnits.get(0) != copiedUnits.get(0)));
+
+
+        base.addFactory("Spearman", new SpearmanFactory(
+                new Health(100),
+                new Armor(10),
+                new Attack(15)
+        ));
+
+        base.addFactory("LightArcher", new LightArcherFactory(
+                new Health(50),
+                new Armor(10),
+                new Attack(5)
+        ));
+
+        terrainMap.setNeutralObjectAt(4, 4, new TreasureChest(base, 50));
+
     }
 
 }

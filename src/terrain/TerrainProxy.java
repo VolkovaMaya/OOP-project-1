@@ -1,10 +1,13 @@
 package terrain;
 
 import unitInfo.UnitType;
+import logging.*;
+import java.util.Locale;
 
 public class TerrainProxy implements Terrain {
 
     private Terrain realTerrain;
+    private ILogger logger_ = new NullLogger();
 
     public TerrainProxy(Terrain realTerrain) {
         if (realTerrain == null) {
@@ -13,15 +16,20 @@ public class TerrainProxy implements Terrain {
         this.realTerrain = realTerrain;
     }
 
+    public void setLogger(ILogger logger_) {
+        this.logger_ = (logger_ != null) ? logger_ : new NullLogger();
+    }
+
     @Override
     public boolean isPassable(UnitType type) {
         boolean passable = realTerrain.isPassable(type);
 
-        if (passable) {
-            System.out.println("Проход разрешен");
-        } else {
-            System.out.println("Проход запрещен");
-        }
+        logger_.log(new LogEvent(
+                LogLevel.DEBUG,
+                "ENV",
+                "Проверка проходимости для " + type + " (" + realTerrain.getClass().getSimpleName() +
+                        "): " + (passable ? "разрешен" : "запрещен")
+        ));
 
         return passable;
     }
@@ -29,9 +37,6 @@ public class TerrainProxy implements Terrain {
     @Override
     public double getSpeedModifier(UnitType type) {
         double modifier = realTerrain.getSpeedModifier(type);
-
-        //System.out.println("Модификатор скорости: " + modifier);
-
         return modifier;
     }
 
@@ -39,7 +44,12 @@ public class TerrainProxy implements Terrain {
     public double getDefenseBonus(UnitType type) {
         double bonus = realTerrain.getDefenseBonus(type);
 
-        System.out.println("Бонус защиты: " + bonus);
+        logger_.log(new LogEvent(
+                LogLevel.DEBUG,
+                "ENV",
+                String.format(Locale.ROOT, "Бонус защиты для %s (%s): %.2f",
+                        type, realTerrain.getClass().getSimpleName(), bonus)
+        ));
 
         return bonus;
     }

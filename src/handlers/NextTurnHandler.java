@@ -1,5 +1,5 @@
 package handlers;
-
+// trimmed - подрезаннный (в данном контексте обрезанная строка)
 import facade.IGameFacade;
 
 public class NextTurnHandler extends Handler {

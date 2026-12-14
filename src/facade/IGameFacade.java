@@ -32,4 +32,9 @@ public interface IGameFacade {
 
     String getStats(String statsType);
 
+    void setLoggerMode(String mode);
+
+    void setLogFormat(String format);
+
+    void logWarning(String source, String message);
 }

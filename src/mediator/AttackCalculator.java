@@ -4,16 +4,23 @@ package mediator;
 // initial - изначальный
 // apply - применять
 // defense - защита
+import logging.*;
 import terrain.Terrain;
 import terrain.TerrainMap;
 import units.Unit;
 
+import java.util.Locale;
 import java.util.Random;
 
 public class AttackCalculator {
     private static final double CRITICAL_CHANCE = 0.20;
     private static final double CRITICAL_MULTIPLIER = 1.5;   // +50% к урону при крите
     private final Random random = new Random();
+    private ILogger logger_ = new NullLogger();
+
+    public void setLogger(ILogger logger_) {
+        this.logger_ = (logger_ != null) ? logger_ : new NullLogger();
+    }
 
     public static class AttackCalculatorResult {
         private final int initialDamage;
@@ -47,6 +54,8 @@ public class AttackCalculator {
 
     public AttackCalculatorResult applyDamage(Unit attacker, Unit target, TerrainMap terrainMap) {
         if (attacker == null || target == null) {
+            logger_.log(new LogEvent(LogLevel.WARN, "COMBAT",
+                    "Расчёт урона не выполнен: атакующий или цель равны null"));
             throw new IllegalArgumentException("Юниты не могут быть равными нулю");
         }
 
@@ -57,11 +66,14 @@ public class AttackCalculator {
             damage *= CRITICAL_MULTIPLIER;
         }
 
+        double defenseBonus = 0.0;
         if (terrainMap != null) {
             Terrain targetTerrain = terrainMap.getTerrain(target.getX(), target.getY());
-            double defenseBonus = targetTerrain.getDefenseBonus(target.getUnitType());
-            if (defenseBonus > 0) {
-                damage *= (1.0 - defenseBonus);
+            if (targetTerrain != null) {
+                defenseBonus = targetTerrain.getDefenseBonus(target.getUnitType());
+                if (defenseBonus > 0) {
+                    damage *= (1.0 - defenseBonus);
+                }
             }
         }
 
@@ -72,6 +84,22 @@ public class AttackCalculator {
 
         int actualDamage = healthBefore - target.getHealth().getValue();
         boolean destroyed = target.getHealth().isZero();
+
+        logger_.log(new LogEvent(
+                LogLevel.INFO,
+                "COMBAT",
+                String.format(Locale.ROOT,
+                        "Расчёт урона #%d -> #%d: изначальный=%d, фактический=%d, критический=%s, бонус защиты=%.2f",
+                        attacker.getId(), target.getId(), calculatedDamage, actualDamage, critical, defenseBonus)
+        ));
+
+        if (destroyed) {
+            logger_.log(new LogEvent(
+                    LogLevel.WARN,
+                    "COMBAT",
+                    "Цель #" + target.getId() + " (" + target.getType() + ") уничтожена при атаке юнита #" + attacker.getId()
+            ));
+        }
 
         return new AttackCalculatorResult(calculatedDamage, actualDamage, critical, destroyed);
     }

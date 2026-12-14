@@ -1,5 +1,3 @@
-import java.util.Scanner;
-
 import attributes.*;
 import factories.*;
 import field.*;
@@ -9,10 +7,11 @@ import mediator.*;
 import facade.*;
 import neutralobjects.TreasureChest;
 
+import java.util.Scanner;
+
 public class Main {
     public static void main(String[] args) {
         GameField field = new GameField(10, 10, 20);
-
         Base base = new Base(500, 10, 20, 100);
 
         base.addFactory("Spearman", new SpearmanFactory(
@@ -38,6 +37,10 @@ public class Main {
         System.out.println("Игра запущена.");
         System.out.println("Введите exit для выхода");
 
+        Scenarios.run();
+
+
+
         while (true) {
             System.out.print("> ");
             String input = scanner.nextLine();
@@ -46,6 +49,10 @@ public class Main {
             }
             facade.processInput(input);
         }
+
+
+
+
         scanner.close();
     }
 }

@@ -3,6 +3,8 @@ package terrain;
 // total - общий, весь
 import java.util.ArrayList;
 import java.util.List;
+
+import logging.*;
 import neutralobjects.NeutralObject;
 import units.Unit;
 import field.GameField;
@@ -14,6 +16,7 @@ public class TerrainMap {
 
     private List<List<Terrain>> map;
     private List<List<NeutralObject>> neutralObjects;
+    private ILogger logger_ = new NullLogger();
 
     public TerrainMap(int width, int height, GameField field) {
         if (width <= 0 || height <= 0) {
@@ -48,24 +51,41 @@ public class TerrainMap {
                 y >= 0 && y < height;
     }
 
+    public void setLogger(ILogger logger_) {
+        this.logger_ = (logger_ != null) ? logger_ : new NullLogger();
+    }
+
     public Terrain getTerrain(int x, int y) {
         if (!isInside(x, y)) {
             throw new IndexOutOfBoundsException("Неверные координаты");
         }
 
-        return new TerrainProxy(map.get(y).get(x));
+        TerrainProxy proxy = new TerrainProxy(map.get(y).get(x));
+        proxy.setLogger(this.logger_);
+        return proxy;
     }
 
     public void setTerrain(int x, int y, Terrain terrain) {
         if (!isInside(x, y)) {
+            logger_.log(new LogEvent(LogLevel.WARN, "ENV",
+                    "Смена ландшафта отменена: неверные координаты (" + x + ", " + y + ")"));
             throw new IndexOutOfBoundsException("Неверные координаты");
         }
 
         if (terrain == null) {
+            logger_.log(new LogEvent(LogLevel.WARN, "ENV",
+                    "Смена ландшафта в (" + x + ", " + y + ") отменена: ландшафт равен null"));
             throw new IllegalArgumentException("Ландшафт не может быть равен нулю");
         }
 
+        Terrain oldTerrain = map.get(y).get(x);
         map.get(y).set(x, terrain);
+
+        String oldName = (oldTerrain != null) ? oldTerrain.getClass().getSimpleName() : "none";
+        String newName = terrain.getClass().getSimpleName();
+
+        logger_.log(new LogEvent(LogLevel.INFO, "ENV",
+                "Ландшафт в (" + x + ", " + y + ") изменён: " + oldName + " -> " + newName));
     }
 
     public int getWidth() {
@@ -99,7 +119,6 @@ public class TerrainMap {
         }
 
         if (!isInside(x, y)) {
-            System.out.println("Координаты за пределами карты");
             return false;
         }
 
@@ -119,16 +138,13 @@ public class TerrainMap {
             Terrain stepTerrain = getTerrain(stepX, stepY);
 
             if (!stepTerrain.isPassable(unit.getUnitType())) {
-                System.out.println("Перемещение невозможно на клетке (" + stepX + ", " + stepY + ")");
                 return false;
             }
             if (field.isOccupied(stepX, stepY, unit)) {
-                System.out.println("Клетка (" + stepX + ", " + stepY + ") занята");
                 return false;
             }
             double speed = stepTerrain.getSpeedModifier(unit.getUnitType());
             if (speed <= 0) {
-                System.out.println("Некорректный модификатор скорости");
                 return false;
             }
             totalCost += 1.0 / speed;
@@ -139,30 +155,24 @@ public class TerrainMap {
             Terrain stepTerrain = getTerrain(stepX, stepY);
 
             if (!stepTerrain.isPassable(unit.getUnitType())) {
-                System.out.println("Перемещение невозможно на клетке (" + stepX + ", " + stepY + ")");
                 return false;
             }
             if (field.isOccupied(stepX, stepY, unit)) {
-                System.out.println("Клетка (" + stepX + ", " + stepY + ") занята");
                 return false;
             }
 
             double speed = stepTerrain.getSpeedModifier(unit.getUnitType());
             if (speed <= 0) {
-                System.out.println("Некорректный модификатор скорости");
                 return false;
             }
             totalCost += 1.0 / speed;
         }
 
         if (!unit.spendMovePoints(totalCost)) {
-            System.out.println("Недостаточно очков перемещения. Нужно: " + totalCost + ", доступно: " + unit.getCurrentMovePoints());
             return false;
         }
 
         unit.move(x, y);
-        System.out.println("Юнит перемещен на позицию: (" + x + ", " + y +
-                "). Осталось очков хода: " + unit.getCurrentMovePoints());
         return true;
     }
 
